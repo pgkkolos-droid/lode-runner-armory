@@ -70,6 +70,9 @@ LEVELS.concat(ARENAS).forEach((lv, i) => {
   // выход
   if (at(lv.exit[0], lv.exit[1]) !== T.EXIT) errs.push(`выход не в клетке EXIT (${lv.exit})`);
 
+  // нижний ряд — сплошной пол: иначе герой стоит на кромке поля и рисуется «обрезанным»
+  if (/[^#]/.test(lv.map[ROWS - 1])) errs.push(`нижний ряд не пол: "${lv.map[ROWS - 1]}"`);
+
   // старт игрока
   const pt = at(lv.player[0], lv.player[1]);
   if (LR.isBrickOrStone(pt) || pt === T.EXIT) errs.push(`игрок в стене (${lv.player})`);

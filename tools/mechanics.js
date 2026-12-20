@@ -36,9 +36,9 @@ G.loadLevel(1);
 G.inv.pickaxe = true;
 G.enemies.length = 1;
 {
-  const e = putEnemy(0, 9, 14);
+  const e = putEnemy(0, 9, 13);
   e.state = 'walk'; e.tc = 8; e.x = 9 * CELL + 5;   // враг между клетками
-  putPlayer(10, 14, -1);
+  putPlayer(10, 13, -1);
   G.update(inp({ use: true }));
   check('кирка попала в движущегося врага', e.state === 'knock' || e.state === 'stunned', 'state=' + e.state);
   check('кулдаун кирки 90 кадров', G.player.cd === 90 && G.player.cd > 80, 'cd=' + G.player.cd);
@@ -52,12 +52,12 @@ G.loadLevel(1);
 G.inv.pickaxe = true;
 G.enemies.length = 1;
 {
-  const e = putEnemy(0, 4, 14);
-  putPlayer(10, 14, -1);
+  const e = putEnemy(0, 4, 13);
+  putPlayer(10, 13, -1);
   G.update(inp({ use: true }));
   check('далёкий враг не задет', e.stunT === 0 && e.state !== 'knock' && e.state !== 'stunned', 'state=' + e.state);
   check('замах всё равно показан', G.player.swing > 0);
-  putEnemy(0, 9, 14);
+  putEnemy(0, 9, 13);
   G.player.swing = 0;
   G.update(inp({ use: true }));
   check('на кулдауне второй удар не проходит', e.stunT === 0 && e.state !== 'knock' && G.player.swing === 0, 'state=' + e.state);
@@ -68,8 +68,8 @@ G.loadLevel(1);
 G.inv.pickaxe = false;
 G.enemies.length = 1;
 {
-  const e = putEnemy(0, 9, 14);
-  putPlayer(10, 14, -1);
+  const e = putEnemy(0, 9, 13);
+  putPlayer(10, 13, -1);
   G.update(inp({ use: true }));
   check('без кирки удара нет', e.stunT === 0 && e.state !== 'knock' && G.player.swing === 0);
 }
