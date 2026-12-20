@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#58b8ee">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Armory">
+  <title>Lode Runner: Armory</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <div id="hud">
+      <div class="hud-item"><span>Уровень</span><b id="hud-level">1 / 10</b><i id="hud-lvlname">Оригинал</i></div>
+      <div class="hud-item"><span>Очки</span><b id="hud-score">0</b></div>
+      <div class="hud-item"><span>Монеты</span><b id="hud-coins">0</b></div>
+      <div class="hud-item"><span>Жизни</span><b id="hud-lives">3</b></div>
+      <div class="hud-item wide"><span>Цель</span><b id="hud-goal">—</b></div>
+      <div class="hud-item wide"><span>Снаряжение</span><b id="hud-inv">—</b></div>
+    </div>
+
+    <div id="stage">
+      <canvas id="screen" width="384" height="360"></canvas>
+      <div id="overlay" class="overlay hidden"></div>
+    </div>
+
+    <div id="foot">
+      <span><b>← → ↑ ↓</b> ходить и лазать</span>
+      <span><b>Z / X</b> копать влево / вправо</span>
+      <span><b>↓</b> спрыгнуть с каната</span>
+      <span><b>Пробел</b> кирка</span>
+      <span><b>D</b> динамит</span>
+      <span><b>L</b> луч</span>
+      <span><b>P</b> пауза</span>
+      <span><b>R</b> заново</span>
+      <span><b>M</b> звук</span>
+    </div>
+
+    <!-- экранное управление для телефона (показывается только на сенсорных устройствах) -->
+    <div id="touch" class="touch hidden">
+      <div class="pad pad-move">
+        <button class="tbtn up" data-touch="up" aria-label="вверх">▲</button>
+        <button class="tbtn left" data-touch="left" aria-label="влево">◀</button>
+        <button class="tbtn right" data-touch="right" aria-label="вправо">▶</button>
+        <button class="tbtn down" data-touch="down" aria-label="вниз">▼</button>
+      </div>
+      <div class="pad pad-act">
+        <button class="tbtn" data-touch="digL">копать ◀</button>
+        <button class="tbtn" data-touch="digR">копать ▶</button>
+        <button class="tbtn" data-touch="use">кирка</button>
+        <button class="tbtn" data-touch="dyn">динамит</button>
+        <button class="tbtn" data-touch="laser">луч</button>
+        <button class="tbtn" data-touch="pause">пауза</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/rules.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/arenas.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/save.js"></script>
+  <script src="js/net.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

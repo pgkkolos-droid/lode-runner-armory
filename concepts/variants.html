@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Lode Runner: 5 вариантов улучшения графики</title>
+  <style>
+    body { margin: 0; padding: 18px 22px 30px; background: #0a0603; color: #f3dcb0;
+           font-family: "Menlo", "Courier New", monospace; }
+    h1 { font-size: 20px; margin: 0 0 4px; color: #ffbe3a; letter-spacing: .04em; }
+    p.sub { margin: 0 0 16px; color: #b3864f; font-size: 12px; }
+    .row { display: flex; gap: 18px; align-items: flex-start; margin-bottom: 14px; }
+    .card { background: #150c04; border: 2px solid #6e3a0e; border-radius: 8px; padding: 10px 12px 8px; }
+    .card h2 { margin: 0 0 2px; font-size: 14px; color: #ffbe3a; }
+    .card div.desc { font-size: 11px; color: #b3864f; margin-bottom: 8px; line-height: 1.35; }
+    canvas { display: block; width: 576px; height: 288px; image-rendering: pixelated;
+             image-rendering: crisp-edges; border: 1px solid #3a1a06; background: #000; }
+  </style>
+</head>
+<body>
+  <h1>5 вариантов улучшения графики</h1>
+  <p class="sub">Одна и та же сцена (шахтёр, враг, золото, лестница, канат, платформы) — разная обработка. Выбери один или скажи, что сложить вместе.</p>
+  <div id="wrap"></div>
+  <script src="../js/rules.js"></script>
+  <script src="../js/sprites.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var S = 24, COLS = 12, ROWS = 6, NW = COLS * S, NH = ROWS * S;
+    var tiles = LRArt.makeTiles();
+    var spr = LRArt.makeSprites();
+
+    var MAP = [
+      '............',
+      '...#...-----',
+      '...#.$M....E',
+      '...#=#######',
+      '...#........',
+      '####=#######'
+    ];
+    // в карте: c3 — стена с факелом, c4 — лестница, c5 — золото, c6 — шахтёр, c11 — враг
+    function P(g, x, y, w, h, c) { g.fillStyle = c; g.fillRect(x, y, w, h); }
+    function rnd(seed) { var s = seed % 2147483647; if (s <= 0) s += 2147483646;
+      return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+
+    // ---------- базовый проход по карте ----------
+    function baseScene(g, opt) {
+      opt = opt || {};
+      if (!opt.noBg) { P(g, 0, 0, NW, NH, '#000000'); }
+      for (var r = 0; r < ROWS; r++) {
+        for (var c = 0; c < COLS; c++) {
+          var ch = MAP[r].charAt(c), x = c * S, y = r * S;
+          if (ch === '#') {
+            if (opt.richBrick) richBrick(g, x, y, (c * 7 + r * 13) % 4);
+            else g.drawImage(tiles.bricks.top[(c * 5 + r * 7) % 3], x, y, S, S);
+          } else if (ch === '=') g.drawImage(tiles.ladder, x, y, S, S);
+          else if (ch === '-') g.drawImage(tiles.rope, x, y, S, S);
+          else if (ch === '$') g.drawImage(tiles.gold, x, y, S, S);
+        }
+      }
+      // шахтёр на платформе (c6,r2), враг (c11,r2)
+      g.drawImage(spr.player.R.idle, 6 * S, 2 * S, S, S);
+      g.drawImage(spr.enemy.L.idle, 11 * S, 2 * S, S, S);
+      // факел на стене (c3,r1)
+      if (opt.torch) torch(g, 3 * S + 12, 1 * S + 14);
+    }
+
+    // ---------- V1: детализация тайлов ----------
+    function richBrick(g, x, y, v) {
+      var pal = ['#b85f16', '#a6520d', '#c46a1c', '#9a4a0c'];
+      P(g, x, y, S, S, '#3a1a06');
+      function block(bx, by, bw, bh, base) {
+        P(g, x + bx, y + by, bw, bh, base);
+        P(g, x + bx + 1, y + by, bw - 2, 1, '#e89a3c');
+        P(g, x + bx, y + by + 1, 1, bh - 2, '#cf7520');
+        P(g, x + bx + 1, y + by + bh - 1, bw - 2, 1, '#7d3d09');
+        P(g, x + bx + bw - 1, y + by + 1, 1, bh - 2, '#7d3d09');
+        // мелкая крошка
+        P(g, x + bx + 3, y + by + 3, 1, 1, '#cf7520');
+        P(g, x + bx + bw - 4, y + by + bh - 4, 1, 1, '#8f460b');
+      }
+      var b = pal[v % 4];
+      block(0, 0, 11, 11, b);
+      block(12, 0, 12, 11, pal[(v + 1) % 4]);
+      block(0, 12, 6, 11, pal[(v + 2) % 4]);
+      block(7, 12, 11, 11, b);
+      block(19, 12, 5, 11, pal[(v + 1) % 4]);
+      if (v === 1) { P(g, x + 3, y + 3, 2, 2, '#7d3d09'); P(g, x + 4, y + 5, 1, 2, '#7d3d09'); }
+      if (v === 2) { P(g, x + 13, y + 14, 3, 3, '#8f8f9a'); P(g, x + 14, y + 15, 1, 1, '#c9c9d4'); }
+      if (v === 3) { P(g, x + 1, y + 14, 3, 2, '#4d6b2a'); P(g, x + 2, y + 16, 2, 1, '#38501e'); }
+    }
+
+    // ---------- V2: свет шахты ----------
+    function torch(g, x, y) {
+      P(g, x - 1, y + 4, 4, 8, '#7a4510');
+      P(g, x - 2, y, 6, 5, '#3a1a06');
+      P(g, x - 1, y - 4, 4, 5, '#ff8a1e');
+      P(g, x, y - 6, 2, 4, '#ffcf3a');
+      P(g, x + 1, y - 3, 1, 3, '#fff6c8');
+    }
+    function lightPass(g) {
+      g.save();
+      g.globalCompositeOperation = 'lighter';
+      function glow(x, y, rad, col) {
+        var gr = g.createRadialGradient(x, y, 2, x, y, rad);
+        gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+      }
+      glow(3 * S + 12, 1 * S + 8, 92, 'rgba(255,170,70,0.42)');
+      glow(5 * S + 12, 2 * S + 12, 30, 'rgba(255,205,90,0.24)');
+      glow(6 * S + 12, 2 * S + 12, 60, 'rgba(255,215,150,0.12)');
+      g.restore();
+      // тени под платформами и в углах
+      g.save();
+      g.globalCompositeOperation = 'source-over';
+      for (var r = 0; r < ROWS - 1; r++) {
+        for (var c = 0; c < COLS; c++) {
+          if (MAP[r].charAt(c) === '#' && MAP[r + 1].charAt(c) !== '#') {
+            var gr2 = g.createLinearGradient(0, (r + 1) * S, 0, (r + 1) * S + 14);
+            gr2.addColorStop(0, 'rgba(0,0,0,0.55)'); gr2.addColorStop(1, 'rgba(0,0,0,0)');
+            g.fillStyle = gr2; g.fillRect(c * S, (r + 1) * S, S, 14);
+          }
+        }
+      }
+      g.restore();
+    }
+
+    // ---------- V3: глубина и параллакс ----------
+    function depthBg(g, w, h) {
+      P(g, 0, 0, w, h, '#07060c');
+      // дальние силуэты породы
+      var r1 = rnd(77);
+      for (var layer = 0; layer < 3; layer++) {
+        var col = ['#0d0c16', '#12101c', '#181423'][layer];
+        g.fillStyle = col;
+        g.beginPath(); g.moveTo(0, h);
+        for (var x = 0; x <= w; x += 16) {
+          g.lineTo(x, h - 40 - layer * 26 + Math.sin(x / 41 + layer * 2) * 16 + r1() * 10);
+        }
+        g.lineTo(w, h); g.closePath(); g.fill();
+      }
+      // деревянные крепи шахты
+      P(g, 34, 0, 8, h, '#2a1a0c'); P(g, 36, 0, 2, h, '#3a2410');
+      P(g, 150, 0, 8, h, '#241608'); P(g, 152, 0, 2, h, '#3a2410');
+      P(g, 24, 26, 170, 7, '#2a1a0c'); P(g, 24, 26, 170, 2, '#3d2610');
+      // рельсы и вагонетка
+      P(g, 0, 128, w, 3, '#2a2a34'); P(g, 0, 128, w, 1, '#4a4a58');
+      for (var x2 = 10; x2 < w; x2 += 22) P(g, x2, 126, 6, 6, '#3a2410');
+      P(g, 190, 104, 34, 22, '#2c2018'); P(g, 190, 104, 34, 3, '#4a3624');
+      P(g, 196, 112, 6, 6, '#1a1a22'); P(g, 212, 112, 6, 6, '#1a1a22');
+      // дымка глубины
+      var gr = g.createLinearGradient(0, 0, 0, h);
+      gr.addColorStop(0, 'rgba(20,14,30,0.55)'); gr.addColorStop(1, 'rgba(0,0,0,0.75)');
+      g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    }
+
+    // ---------- V4: контур и читаемость ----------
+    function outline(src) {
+      var w = src.width, h = src.height;
+      var d = src.getContext('2d').getImageData(0, 0, w, h).data;
+      var out = document.createElement('canvas'); out.width = w; out.height = h;
+      var og = out.getContext('2d');
+      var img = og.createImageData(w, h);
+      var o = img.data;
+      function a(x, y) { if (x < 0 || y < 0 || x >= w || y >= h) return 0; return d[(y * w + x) * 4 + 3]; }
+      for (var y = 0; y < h; y++) {
+        for (var x = 0; x < w; x++) {
+          var i = (y * w + x) * 4;
+          if (d[i + 3] > 0) {
+            // верхняя кромка — светлее, нижняя — темнее
+            var up = a(x, y - 1) === 0, dn = a(x, y + 1) === 0;
+            o[i] = Math.min(255, d[i] + (up ? 42 : 0) - (dn ? 30 : 0));
+            o[i + 1] = Math.min(255, d[i + 1] + (up ? 42 : 0) - (dn ? 30 : 0));
+            o[i + 2] = Math.min(255, d[i + 2] + (up ? 42 : 0) - (dn ? 30 : 0));
+            o[i + 3] = 255;
+          } else if (a(x - 1, y) > 0 || a(x + 1, y) > 0 || a(x, y - 1) > 0 || a(x, y + 1) > 0) {
+            // тёмный контур вокруг silhouettes
+            o[i] = 8; o[i + 1] = 5; o[i + 2] = 3; o[i + 3] = 255;
+          }
+        }
+      }
+      og.putImageData(img, 0, 0);
+      return out;
+    }
+
+    // ---------- V5: живая шахта ----------
+    function effectsPass(g) {
+      var t = 0.37;
+      // искры у золота и факела
+      var r = rnd(5);
+      for (var i = 0; i < 14; i++) {
+        var gx = 5 * S + 12 + (r() - 0.5) * 34, gy = 2 * S + 10 - r() * 26;
+        P(g, Math.round(gx), Math.round(gy), 2, 2, r() < 0.5 ? '#ffe36a' : '#ffb43a');
+      }
+      // пылинки в воздухе
+      for (var k = 0; k < 26; k++) {
+        var x = Math.floor(r() * NW), y = Math.floor(r() * NH * 0.7);
+        P(g, x, y, 1, 1, 'rgba(255,220,160,0.35)');
+      }
+      // капли воды с потолка
+      P(g, 96, 40, 2, 4, '#7ad4ff'); P(g, 97, 44, 1, 2, '#c8f0ff');
+      P(g, 250, 70, 2, 3, '#7ad4ff');
+      // световой ореол у открытого люка/золота
+      g.save();
+      g.globalCompositeOperation = 'lighter';
+      var gr = g.createRadialGradient(5 * S + 12, 2 * S + 12, 2, 5 * S + 12, 2 * S + 12, 44);
+      gr.addColorStop(0, 'rgba(255,205,90,0.22)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.fillRect(5 * S - 34, 2 * S - 34, 100, 90);
+      g.restore();
+      // фонарь шахтёра
+      g.save();
+      g.globalCompositeOperation = 'lighter';
+      var g2 = g.createRadialGradient(6 * S + 12, 2 * S + 10, 1, 6 * S + 12, 2 * S + 10, 30);
+      g2.addColorStop(0, 'rgba(255,240,180,0.3)'); g2.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = g2; g.fillRect(6 * S - 20, 2 * S - 20, 64, 60);
+      g.restore();
+    }
+
+    // ---------- панели ----------
+    var VARIANTS = [
+      { id: 'v1', title: 'V1 · Детализация тайлов',
+        desc: 'Кирпич: 4 варианта (скол, вставной камень, мох), крошка и блики на каждом блоке. Больше пикселей на тайл.',
+        draw: function (g) { baseScene(g, { richBrick: true, torch: true }); } },
+      { id: 'v2', title: 'V2 · Свет шахты',
+        desc: 'Факелы с тёплым светом, световые пятна на полу, тени под платформами, объёмная атмосфера.',
+        draw: function (g) { baseScene(g, { torch: true }); lightPass(g); } },
+      { id: 'v3', title: 'V3 · Глубина и параллакс',
+        desc: 'Позади поля — дальние слои породы, деревянные крепи, рельсы с вагонеткой, дымка шахты.',
+        draw: function (g) { depthBg(g, NW, NH); baseScene(g, { torch: true, noBg: true }); } },
+      { id: 'v4', title: 'V4 · Контур и читаемость',
+        desc: 'Толстый тёмный контур вокруг тайлов и персонажей + светлая верхняя кромка: всё «выпрыгивает» с фона.',
+        draw: function (g) {
+          var off = document.createElement('canvas'); off.width = NW; off.height = NH;
+          baseScene(off.getContext('2d'), { torch: true });
+          g.drawImage(outline(off), 0, 0);
+        } },
+      { id: 'v5', title: 'V5 · Живая шахта',
+        desc: 'Искры у золота, пылинки в воздухе, капли с потолка, ореолы света у фонаря и добычи.',
+        draw: function (g) { baseScene(g, { torch: true, richBrick: true }); effectsPass(g); } }
+    ];
+
+    var wrap = document.getElementById('wrap');
+    VARIANTS.forEach(function (v) {
+      var card = document.createElement('div'); card.className = 'card';
+      card.innerHTML = '<h2>' + v.title + '</h2><div class="desc">' + v.desc + '</div>';
+      var cv = document.createElement('canvas');
+      cv.width = NW; cv.height = NH;
+      card.appendChild(cv);
+      wrap.appendChild(card);
+      var g = cv.getContext('2d');
+      g.imageSmoothingEnabled = false;
+      v.draw(g);
+    });
+  })();
+  </script>
+</body>
+</html>

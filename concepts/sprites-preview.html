@@ -1,0 +1,14 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>sprites preview</title>
+<style>body{margin:0;background:#2a3a4a;color:#fff;font-family:monospace}#w{display:flex;flex-wrap:wrap;gap:4px;padding:10px}canvas{background:#3a5068;image-rendering:pixelated}</style>
+</head><body><div id="w"></div>
+<script src="../js/rules.js"></script><script src="../js/sprites.js"></script>
+<script>
+var t=LRArt.makeTiles(), sp=LRArt.makeSprites(), Z=1.6;
+var w=document.getElementById('w');
+function add(cv, label){ var c=document.createElement('canvas'); c.width=cv.width*Z; c.height=cv.height*Z; var g=c.getContext('2d'); g.imageSmoothingEnabled=true; g.drawImage(cv,0,0,cv.width*Z,cv.height*Z); w.appendChild(c); }
+t.bricks.top.forEach(function(x){add(x)}); t.bricks.fill.forEach(function(x){add(x)});
+['stone','ladder','rope','gold','gem','key','heart','chest','exitClosed','exitOpen','hole'].forEach(function(k){add(t[k])});
+['idle','walk1','walk2','climb1','climb2','dig','fall','swim','dead'].forEach(function(k){add(sp.player.R[k]); add(sp.player.L[k]);});
+['idle','walk1','walk2','climb1','climb2','fall'].forEach(function(k){add(sp.enemy.R[k]); add(sp.enemy.L[k]);});
+</script></body></html>
