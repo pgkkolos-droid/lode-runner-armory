@@ -26,6 +26,8 @@
   var ARENAS = window.ARENAS || [];
   var IS_TOUCH = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
     ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
+  var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if (IS_TOUCH) document.documentElement.classList.add('touch-mode');   // CSS: прячет подсказки клавиш (.kb)
   var phase = 'title';       // title | map | shop | notes | awards | howto | daily | hotseat | intro | play | dead | clear | gameover | win
   var introT = 0;
   var shopTab = 0;           // 0 — «Навсегда», 1 — «В поход»
@@ -233,6 +235,8 @@
     overlay.innerHTML = '';
   }
   function toast(text) { toastT = 170; toastText = text; }
+  // подсказка клавиши в кнопке; на сенсорных экранах прячется (CSS: .kb)
+  function kb(k) { return ' <span class="kb">(' + k + ')</span>'; }
 
   // опции забега: постоянные апгрейды из сохранения + то, что просит режим
   function runOptsFor(extra) {
@@ -317,7 +321,7 @@
       '<h1>LODE RUNNER<span>ARMORY</span></h1>' +
       '<p class="sub">Десять печатей шахты Арсенал</p>' +
       (hasSave ? '<p class="stats">' + statusLine() + '</p>' : '') +
-      '<button class="big" data-action="play">' + primary + '&nbsp; (Enter)</button>' +
+      '<button class="big" data-action="play">' + primary + '&nbsp;' + kb('Enter') + '</button>' +
       '<div class="menu">' +
       '<button data-action="shop">Арсенал · ' + d.coins + '</button>' +
       '<button data-action="map">Карта шахты</button>' +
@@ -421,7 +425,7 @@
         '<p>время: <b>' + fmtTime(sum.time) + '</b></p>' +
         '<p>+ ' + bonus + ' монет · серия: <b>' + rec.streak + '</b></p>' +
         '<p class="tiny">Завтра — новая смена. Не разорви серию!</p>' +
-        '<button data-action="title">В меню&nbsp; (Enter)</button></div>';
+        '<button data-action="title">В меню&nbsp;' + kb('Enter') + '</button></div>';
     } else {
       html += '<h2>Уровень пройден!</h2>' +
         '<p class="stars-row">' + starsStr(lastStars) + '</p>' +
@@ -435,7 +439,7 @@
       if (achNew.length) {
         html += '<p class="ach-new">' + achNew.map(function (a) { return '★ ' + a.name + ' (+' + a.coins + ')'; }).join(' &nbsp; ') + '</p>';
       }
-      html += '<button data-action="clear-shop">Дальше&nbsp; (Enter)</button></div>';
+      html += '<button data-action="clear-shop">Дальше&nbsp;' + kb('Enter') + '</button></div>';
     }
     overlay.innerHTML = html;
     overlay.classList.remove('hidden');
@@ -451,8 +455,8 @@
       '<h2 class="bad">Игра окончена</h2>' +
       '<p class="big">Очки: ' + G.score + '</p>' +
       '<p>Монет в кошельке: ' + G.coins + ' &nbsp;·&nbsp; глава ' + (G.levelIndex + 1) + ' — ' + LEVELS[G.levelIndex].chapter + '</p>' +
-      '<button data-action="play">Ещё раз с главы ' + (G.levelIndex + 1) + '&nbsp; (Enter)</button>' +
-      '<button data-action="title">В меню&nbsp; (Esc)</button>' +
+      '<button data-action="play">Ещё раз с главы ' + (G.levelIndex + 1) + '&nbsp;' + kb('Enter') + '</button>' +
+      '<button data-action="title">В меню&nbsp;' + kb('Esc') + '</button>' +
       '</div>';
     overlay.classList.remove('hidden');
   }
@@ -467,7 +471,7 @@
       '<p class="story-line">Булыга остаётся внизу. Кир вешает каску на гвоздь — и становится бригадиром.</p>' +
       '<p class="big">Очки: ' + G.score + ' &nbsp;·&nbsp; монет: ' + G.coins + ' &nbsp;·&nbsp; ★ ' + SAVE.totalStars() + '/30</p>' +
       '<button data-action="notes">Записки (' + SAVE.data.notes.length + '/10)</button>' +
-      '<button data-action="title">В меню&nbsp; (Enter)</button>' +
+      '<button data-action="title">В меню&nbsp;' + kb('Enter') + '</button>' +
       '</div>';
     overlay.classList.remove('hidden');
   }
@@ -479,9 +483,9 @@
         '<h2>Пауза</h2>' +
         '<p class="big">Глава ' + (G.levelIndex + 1) + ' — ' + LEVELS[G.levelIndex].chapter + '</p>' +
         '<div class="menu">' +
-        '<button data-action="resume">Продолжить&nbsp; (P)</button>' +
-        '<button data-action="restart">Заново&nbsp; (R)</button>' +
-        '<button data-action="pause-title">В меню&nbsp; (Esc)</button>' +
+        '<button data-action="resume">Продолжить&nbsp;' + kb('P') + '</button>' +
+        '<button data-action="restart">Заново&nbsp;' + kb('R') + '</button>' +
+        '<button data-action="pause-title">В меню&nbsp;' + kb('Esc') + '</button>' +
         '</div></div>';
       overlay.classList.remove('hidden');
     } else hideOverlay();
@@ -541,8 +545,8 @@
     }
     html += '<p class="msg">' + (shopMsg || (IS_TOUCH ? 'Нажми на предмет, чтобы купить или включить' : '↑↓ выбрать · Enter купить · ←→ вкладка · Esc назад')) + '</p>' +
       (shopFrom === 'clear'
-        ? '<button data-action="next">На следующий уровень&nbsp; (N)</button>'
-        : '<button data-action="back">Назад в меню&nbsp; (Esc)</button>') +
+        ? '<button data-action="next">На следующий уровень&nbsp;' + kb('N') + '</button>'
+        : '<button data-action="back">Назад в меню&nbsp;' + kb('Esc') + '</button>') +
       '</div>';
     overlay.innerHTML = html;
     overlay.classList.remove('hidden');
@@ -630,7 +634,7 @@
     }
     html += '</ul>' +
       '<p class="stars-total">★ ' + SAVE.totalStars() + ' / 30 &nbsp;·&nbsp; записки ' + SAVE.data.notes.length + '/10</p>' +
-      '<button data-action="back">Назад&nbsp; (Esc)</button></div>';
+      '<button data-action="back">Назад&nbsp;' + kb('Esc') + '</button></div>';
     overlay.innerHTML = html;
     overlay.classList.remove('hidden');
     updateHud();
@@ -657,7 +661,7 @@
         '<span>' + (has ? LEVELS[i].note : 'пройди главу ' + (i + 1)) + '</span></div>';
     }
     html += '</div><p class="tiny">' + SAVE.data.notes.length + ' из 10</p>' +
-      '<button data-action="back">Назад&nbsp; (Esc)</button></div>';
+      '<button data-action="back">Назад&nbsp;' + kb('Esc') + '</button></div>';
     overlay.innerHTML = html;
     overlay.classList.remove('hidden');
   }
@@ -673,7 +677,7 @@
         '<span>' + a.desc + '</span><i>+' + a.coins + ' монет</i></div>';
     }
     html += '</div><p class="tiny">' + SAVE.data.ach.length + ' из ' + ACH.length + '</p>' +
-      '<button data-action="back">Назад&nbsp; (Esc)</button></div>';
+      '<button data-action="back">Назад&nbsp;' + kb('Esc') + '</button></div>';
     overlay.innerHTML = html;
     overlay.classList.remove('hidden');
   }
@@ -697,7 +701,7 @@
       'пробеги над ямой наверх, пока она не затянулась, и беги дальше. В яме он сидит недолго, а яма потом закрывается.</p>' +
       '<p class="hint">Три звезды за главу: ★ пройдено · ★★ всё собрано и без смертей · ★★★ уложился в пару-время.</p>' +
       '<button data-action="reset">Сбросить прогресс</button>' +
-      '<button data-action="back">Назад&nbsp; (Esc)</button></div>';
+      '<button data-action="back">Назад&nbsp;' + kb('Esc') + '</button></div>';
     overlay.classList.remove('hidden');
   }
 
@@ -715,8 +719,8 @@
       (st > 0 ? '<p>Серия: <b>' + st + '</b> дн. 🔥</p>' : '') +
       '<p class="hint">Награда: 30 монет · за серию 3 дня +10 · за серию 7 дней +20</p>' +
       (done
-        ? '<p class="big">Сегодняшняя смена уже сдана ✓</p><button data-action="back">Назад&nbsp; (Esc)</button>'
-        : '<button data-action="daily-start">Начать смену&nbsp; (Enter)</button><button data-action="back">Назад&nbsp; (Esc)</button>') +
+        ? '<p class="big">Сегодняшняя смена уже сдана ✓</p><button data-action="back">Назад&nbsp;' + kb('Esc') + '</button>'
+        : '<button data-action="daily-start">Начать смену&nbsp;' + kb('Enter') + '</button><button data-action="back">Назад&nbsp;' + kb('Esc') + '</button>') +
       '</div>';
     overlay.innerHTML = html;
     overlay.classList.remove('hidden');
@@ -756,7 +760,7 @@
           '<span class="tm">пара ' + av.par + ' с</span></li>';
       }
     }
-    html += '</ul><button data-action="back">Назад&nbsp; (Esc)</button></div>';
+    html += '</ul><button data-action="back">Назад&nbsp;' + kb('Esc') + '</button></div>';
     overlay.innerHTML = html;
     overlay.classList.remove('hidden');
   }
@@ -782,8 +786,8 @@
       html += '<h2>Игрок 1 — финиш!</h2>' +
         '<p class="big">' + fmtTime(sum.time) + '</p>' +
         '<p>Теперь та же глава для игрока 2.</p>' +
-        '<button data-action="hotseat-next">Ход игрока 2&nbsp; (Enter)</button>' +
-        '<button data-action="title">В меню&nbsp; (Esc)</button></div>';
+        '<button data-action="hotseat-next">Ход игрока 2&nbsp;' + kb('Enter') + '</button>' +
+        '<button data-action="title">В меню&nbsp;' + kb('Esc') + '</button></div>';
     } else {
       var t1 = hotseat.t1, t2 = sum.time;
       var who = t1 <= t2 ? 'Игрок 1' : 'Игрок 2';
@@ -791,8 +795,8 @@
       html += '<h2 class="good">' + who + ' победил!</h2>' +
         '<p class="big">Игрок 1: ' + fmtTime(t1) + ' &nbsp;·&nbsp; Игрок 2: ' + fmtTime(t2) + '</p>' +
         '<p>«' + hl.name + '»</p>' +
-        '<button data-action="hotseat-again">Ещё раз&nbsp; (Enter)</button>' +
-        '<button data-action="title">В меню&nbsp; (Esc)</button></div>';
+        '<button data-action="hotseat-again">Ещё раз&nbsp;' + kb('Enter') + '</button>' +
+        '<button data-action="title">В меню&nbsp;' + kb('Esc') + '</button></div>';
     }
     overlay.innerHTML = html;
     overlay.classList.remove('hidden');
@@ -805,7 +809,7 @@
     overlay.innerHTML = '<div class="panel"><h2>Дуэль по сети</h2>' +
       '<p class="big">' + text + '</p>' +
       '<p class="tiny">Нужен запущенный релей: <b>node server/relay.mjs</b> (порт 8787)</p>' +
-      '<button data-action="back">Назад (Esc)</button></div>';
+      '<button data-action="back">Назад' + kb('Esc') + '</button></div>';
     overlay.classList.remove('hidden');
   }
   function showNet() {
@@ -818,7 +822,7 @@
       '<p class="sub">или войди по коду друга:</p>' +
       '<input id="net-code" class="code-input" maxlength="4" placeholder="КОД" aria-label="Код комнаты" autocomplete="off">' +
       '<button data-action="net-join">Войти</button>' +
-      '<button data-action="back">Назад (Esc)</button></div>';
+      '<button data-action="back">Назад' + kb('Esc') + '</button></div>';
     overlay.classList.remove('hidden');
   }
   function netCreate() {
@@ -844,11 +848,24 @@
     overlay.innerHTML = '<div class="panel"><h2>Комната</h2>' +
       '<p class="big code-big">' + net.code + '</p>' +
       '<p class="sub">арена: «' + ARENAS[net.arena].name + '»</p>' +
+      '<p id="net-joined" class="sub">Соперник ещё не вошёл…</p>' +
       '<p class="hint">Скажи код другу. Когда он войдёт — жми «Играть». ' +
       'Результат засчитается, когда оба пройдут арену.</p>' +
-      '<button data-action="net-play">Играть&nbsp; (Enter)</button>' +
-      '<button data-action="back">Назад (Esc)</button></div>';
+      '<button data-action="net-play">Играть&nbsp;' + kb('Enter') + '</button>' +
+      '<button data-action="back">Назад' + kb('Esc') + '</button></div>';
     overlay.classList.remove('hidden');
+    netPollJoin();
+  }
+  // ждём, пока в комнату войдёт второй игрок
+  function netPollJoin() {
+    if (!net || !net.code || net.playing) return;
+    var code = net.code;
+    LRNet.poll(code).then(function (r) {
+      if (!net || net.code !== code || net.playing) return;
+      var el = document.getElementById('net-joined');
+      if (el && r && r.ok && r.joined) { el.textContent = 'Соперник в комнате ✓ — можно играть'; el.style.color = '#2c7a3a'; return; }
+      setTimeout(netPollJoin, 2000);
+    }).catch(function () { setTimeout(netPollJoin, 3000); });
   }
   function netPlay() {
     net.playing = true; net.sent = false;
@@ -861,7 +878,8 @@
       '<p class="big">Твоё время: ' + fmtTime(sum.time) + '</p>' +
       '<p id="net-status" class="big">Ждём соперника…</p>' +
       '<p class="tiny">Комната ' + net.code + '</p>' +
-      '<button data-action="title">В меню (Esc)</button></div>';
+      '<button data-action="net-create">Новая комната</button>' +
+      '<button data-action="title">В меню' + kb('Esc') + '</button></div>';
     overlay.classList.remove('hidden');
     netPollResult();
   }
@@ -1005,6 +1023,7 @@
 
   function tick() {
     consumeEvents();
+    if (REDUCED && G.shake) G.shake = 0;      // без тряски экрана при reduced-motion
     if (toastT > 0) toastT--;
     if (phase === 'intro') {
       introT--;
@@ -1036,6 +1055,18 @@
     for (var k in edge) edge[k] = false;
   }
 
+  // адаптивное качество: если кадры стабильно не успевают — понижаем разрешение холста (минимум Q=2)
+  var slowMs = 0;
+  function lowerQuality() {
+    if (Q <= 2) return false;
+    Q = Q - 1;
+    LRArt.setScale(Q);
+    tiles = LRArt.makeTiles(); spr = LRArt.makeSprites();
+    canvas.width = Math.round(W * Q); canvas.height = Math.round(H * Q);
+    bgCache = null; bgLevel = -1;
+    return true;
+  }
+
   function loop(now) {
     if (!lastTime) lastTime = now;
     var dt = Math.min(120, now - lastTime);
@@ -1044,7 +1075,13 @@
     var guard = 0;
     while (acc >= STEP && guard < 8) { acc -= STEP; tick(); guard++; }
     if (acc > STEP * 8) acc = 0;
-    render();
+    // в паузе поле не перерисовываем (экономия батареи): оверлей и так поверх
+    if (!(paused && phase === 'play')) render();
+    // контроль частоты кадров (не считаем паузу и скрытую вкладку)
+    if (!paused && !document.hidden && (phase === 'play' || phase === 'dead' || phase === 'intro')) {
+      if (dt > 24) slowMs += dt; else slowMs = Math.max(0, slowMs - dt * 0.5);
+      if (slowMs > 3000 && lowerQuality()) slowMs = 0;
+    } else slowMs = 0;
     requestAnimationFrame(loop);
   }
 

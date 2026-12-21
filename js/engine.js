@@ -190,21 +190,15 @@
   };
 
   G.nextLevel = function () {
-    if (G.levelIndex + 1 >= (G.pool || LEVELS).length) { G.state = 'gameover'; return 'win'; }
+    if (G.levelIndex + 1 >= (G.pool || LEVELS).length) return 'win';
     G.levelDeaths = 0;
     G.loadLevel(G.levelIndex + 1);
     return 'next';
   };
 
   // ---------- магазин ----------
-  G.SHOP = [
-    { id: 'pickaxe', name: 'Кирка', price: 25, desc: 'Пробел — удар вперёд: отбрасывает и глушит врага на 4 с' },
-    { id: 'helmet', name: 'Каска', price: 18, desc: 'Одно касание врага — каска ломается, враг замирает' },
-    { id: 'dynamite', name: 'Динамит', price: 30, desc: 'Клавиша D — взрыв 5×5, враги в зоне гибнут' },
-    { id: 'laser', name: 'Луч', price: 50, desc: 'Клавиша L — луч на 5 клеток вперёд' },
-    { id: 'boots', name: 'Сапоги', price: 28, desc: 'Своя яма больше не убивает' },
-    { id: 'charm', name: 'Амулет', price: 45, desc: '+1 жизнь' }
-  ];
+  // расходники «в поход»: цены и описания — в main.js (SHOP_USE), здесь только покупка
+  G.PRICES = { helmet: 18, dynamite: 30, laser: 50, charm: 45 };
 
   G.hasItem = function (id) {
     if (id === 'pickaxe') return G.inv.pickaxe;
@@ -222,17 +216,11 @@
   };
 
   G.buy = function (id) {
-    var item = null;
-    for (var i = 0; i < G.SHOP.length; i++) if (G.SHOP[i].id === id) item = G.SHOP[i];
-    if (!item) return { ok: false, reason: 'нет такого товара' };
-    if ((id === 'pickaxe' && G.inv.pickaxe) || (id === 'boots' && G.inv.boots)) {
-      return { ok: false, reason: 'уже куплено' };
-    }
-    if (G.coins < item.price) return { ok: false, reason: 'не хватает монет' };
-    G.coins -= item.price;
-    if (id === 'pickaxe') G.inv.pickaxe = true;
-    else if (id === 'boots') G.inv.boots = true;
-    else if (id === 'helmet') G.inv.helmet++;
+    var price = G.PRICES[id];
+    if (price === undefined) return { ok: false, reason: 'нет такого товара' };
+    if (G.coins < price) return { ok: false, reason: 'не хватает монет' };
+    G.coins -= price;
+    if (id === 'helmet') G.inv.helmet++;
     else if (id === 'dynamite') G.inv.dynamite++;
     else if (id === 'laser') G.inv.laser++;
     else if (id === 'charm') G.lives++;

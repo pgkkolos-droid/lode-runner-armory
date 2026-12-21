@@ -104,6 +104,7 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'POST' && action === 'join') {
       if (room.results.length >= 2) return json(res, 409, { ok: false, error: 'комната заполнена' });
+      room.joined = true;
       return json(res, 200, { ok: true, code, arena: room.arena, players: room.results.length });
     }
 
@@ -118,7 +119,7 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'GET') {
       return json(res, 200, {
-        ok: true, code, arena: room.arena, results: room.results,
+        ok: true, code, arena: room.arena, results: room.results, joined: !!room.joined,
         winner: room.results.length === 2 ? (room.results[0] <= room.results[1] ? 1 : 2) : 0
       });
     }
