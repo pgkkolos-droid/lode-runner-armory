@@ -191,11 +191,11 @@ ul.items li.item.poor .name { color: #a08a72; }
 /* ---------- титул, меню, карта, записки, награды, пауза ---------- */
 .panel.title { max-width: 560px; }
 .panel .stats { font-size: 13px; color: #2c7a3a; font-weight: bold; margin: 4px 0 6px; }
-.panel .tiny { font-size: 11px; color: #a08a72; margin-top: 10px; line-height: 1.5; }
+.panel .tiny { font-size: 11px; color: #6b5540; margin-top: 10px; line-height: 1.5; }
 .panel button.big { font-size: 19px; padding: 14px 30px; margin: 10px auto 14px; display: inline-block; }
 .panel .menu { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 auto 6px; max-width: 480px; }
 .panel .menu button { margin-top: 0; padding: 10px 12px; font-size: 14px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.panel .menu button span { font-size: 10px; font-weight: normal; color: #8a6a3a; }
+.panel .menu button span { font-size: 10px; font-weight: normal; color: #6b4a1e; }
 .panel .stars-row { font-size: 30px; letter-spacing: 0.15em; color: #f0a030; margin: 4px 0 2px; text-shadow: 0 2px 0 #ffd890; }
 .panel .note-new { color: #8a4ab0; font-weight: bold; }
 .panel .ach-new { color: #2c7a3a; font-weight: bold; font-size: 13px; }

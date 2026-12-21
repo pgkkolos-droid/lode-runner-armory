@@ -1,7 +1,7 @@
 // sw.js — service worker: игра работает офлайн после первого открытия.
 // Стратегия network-first: в сети всегда свежие файлы, без сети — из кэша.
 // Запросы /api/ (релей дуэли) всегда идут в сеть мимо кэша.
-const CACHE = 'lr-armory-v5';
+const CACHE = 'lr-armory-v6';
 const ASSETS = [
   './',
   './index.html',

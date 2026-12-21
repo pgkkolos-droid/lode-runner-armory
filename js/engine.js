@@ -99,6 +99,7 @@
   //   lives     — жёстко задать число жизней (модификатор дня)
   //   speedMul  — множитель скорости врагов (модификатор дня)
   //   noItems   — без снаряжения (модификатор дня «голыми руками»)
+  //   coinMul   — множитель монет за уровень (модификатор дня «золотая смена»)
   G.startRun = function (opts) {
     opts = opts || {};
     var up = opts.upgrades || {};
@@ -114,6 +115,7 @@
     }
     G.runOpts = opts;
     G.speedMul = opts.speedMul || 1;
+    G.coinMul = opts.coinMul || 1;
     G.lastSummary = null;
     G.levelDeaths = 0;
     G.pool = opts.pool || null;
@@ -163,14 +165,14 @@
   G.afterDeath = function () {
     G.lives--;
     // собранные за уровень монеты не сгорают: половина возвращается в кошелёк
-    if (G.levelCoins > 0) G.coins += Math.floor(G.levelCoins / 2);
+    if (G.levelCoins > 0) G.coins += Math.floor(G.levelCoins * (G.coinMul || 1) / 2);
     if (G.lives <= 0) { G.state = 'gameover'; return 'gameover'; }
     G.loadLevel(G.levelIndex);
     return 'retry';
   };
 
   G.finishLevel = function () {
-    var coins = G.levelCoins;
+    var coins = Math.round(G.levelCoins * (G.coinMul || 1));
     var pts = G.levelPoints + LEVEL_BONUS;
     G.coins += coins; G.score += pts;
     var allGot = G.goldTaken === G.goldTotal && G.gemTaken === G.gemTotal && G.keyTaken === G.keyTotal &&

@@ -77,7 +77,7 @@
   var MOD_DESC = {
     fast: 'кобольды на 30% быстрее',
     blind: 'только 2 жизни',
-    work: 'без снаряжения — только кирка и ноги',
+    work: 'без снаряжения: ни кирки, ни сапог, ни динамита',
     gold: 'монеты за смену удваиваются',
     normal: 'без модификатора'
   };
@@ -116,6 +116,10 @@
   var held = {}, edge = {};
 
   window.addEventListener('keydown', function (ev) {
+    // в поле ввода (код комнаты и т.п.) буквы не перехватываем: только Esc и Enter
+    var tg = ev.target;
+    if (tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA') &&
+        ev.code !== 'Escape' && ev.code !== 'Enter') return;
     var k = KEYS[ev.code];
     if (!k) return;
     ev.preventDefault();
@@ -148,6 +152,7 @@
     else if (a === 'howto') showHow();
     else if (a === 'daily') showDaily();
     else if (a === 'shop') openShop('title');
+    else if (a === 'clear-shop') openShop('clear');
     else if (a === 'back') goBack();
     else if (a === 'next') leaveShop();
     else if (a === 'title') goTitle();
@@ -245,13 +250,20 @@
     ghostRec = [];
     ghostPlan = (SAVE.data.ghosts && SAVE.data.ghosts[idx]) ? SAVE.data.ghosts[idx] : null;
   }
+  // сброс состояния забега: пауза, флаги ачивок, новые награды, запись призрака
+  function resetRunState() {
+    paused = false;
+    runFlags.dig = false; runFlags.kill = false;
+    achNew = [];
+    ghostRec = [];
+  }
 
   // обычный забег с выбранной главы
   function startRun(extra) {
     var o = runOptsFor(extra);
     dailyMode = (extra && extra.daily) || null;
     hotseat = null;
-    achNew = [];
+    resetRunState();
     G.startRun(o);
     G.coins = SAVE.data.coins;
     beginGhost(o.start || 0);
@@ -263,6 +275,7 @@
 
   function restartLevel() {
     if (hotseat) { startHotseat(hotseat.level); return; }
+    resetRunState();
     G.loadLevel(G.levelIndex);
     beginGhost(G.levelIndex);
     hideOverlay();
@@ -404,6 +417,7 @@
       html += '<h2 class="good">Смена дня сдана!</h2>' +
         '<p class="big">' + lv.chapter + ' — ' + lv.name + '</p>' +
         '<p>модификатор: <b>' + MOD_LABEL[dailyMode] + '</b> (' + MOD_DESC[dailyMode] + ')</p>' +
+        '<p>за уровень: <b>+' + sum.coins + ' монет</b>' + (dailyMode === 'gold' ? ' — золотая смена, ×2' : '') + '</p>' +
         '<p>время: <b>' + fmtTime(sum.time) + '</b></p>' +
         '<p>+ ' + bonus + ' монет · серия: <b>' + rec.streak + '</b></p>' +
         '<p class="tiny">Завтра — новая смена. Не разорви серию!</p>' +
@@ -419,9 +433,9 @@
         (newNote ? '<p class="note-new">Найдена записка Искры! (' + SAVE.data.notes.length + '/10)</p>' : '') +
         '<p class="after">' + (lv.after || '') + '</p>';
       if (achNew.length) {
-        html += '<p class="ach-new">' + achNew.map(function (a) { return '★ ' + a.name; }).join(' &nbsp; ') + '</p>';
+        html += '<p class="ach-new">' + achNew.map(function (a) { return '★ ' + a.name + ' (+' + a.coins + ')'; }).join(' &nbsp; ') + '</p>';
       }
-      html += '<button data-action="shop">Дальше&nbsp; (Enter)</button></div>';
+      html += '<button data-action="clear-shop">Дальше&nbsp; (Enter)</button></div>';
     }
     overlay.innerHTML = html;
     overlay.classList.remove('hidden');
@@ -568,7 +582,7 @@
     var r = G.nextLevel();
     if (r === 'win') { showWin(); return; }
     phase = 'intro'; introT = 110;
-    runFlags.dig = false; runFlags.kill = false;
+    resetRunState();
     beginGhost(G.levelIndex);
     prevPX = G.player.x; prevPY = G.player.y;
     updateHud();
@@ -584,6 +598,8 @@
     if (!window.confirm('Сбросить весь прогресс: звёзды, монеты, записки и награды?')) return;
     SAVE.reset();
     soundOn = true;
+    SAVE.data.sound = true;
+    SAVE.flush();
     G.coins = 0;
     goTitle();
     toast('Прогресс сброшен');
@@ -678,7 +694,7 @@
       '<p class="hint">Собери <b>всё золото</b>, <b>самоцветы</b> и <b>ключ</b> (если он есть) — откроется люк. ' +
       'Сундук даёт монеты сразу, сердце — лишнюю жизнь.</p>' +
       '<p class="hint"><b>Кобольд</b> (фиолетовый, с рогами) гонится за тобой. Выкопай яму — он провалится; ' +
-      'перепрыгни его и беги дальше. В яме он сидит недолго, а яма потом закрывается.</p>' +
+      'пробеги над ямой наверх, пока она не затянулась, и беги дальше. В яме он сидит недолго, а яма потом закрывается.</p>' +
       '<p class="hint">Три звезды за главу: ★ пройдено · ★★ всё собрано и без смертей · ★★★ уложился в пару-время.</p>' +
       '<button data-action="reset">Сбросить прогресс</button>' +
       '<button data-action="back">Назад&nbsp; (Esc)</button></div>';
@@ -711,6 +727,7 @@
     if (inf.mod === 'fast') extra.speedMul = 1.3;
     if (inf.mod === 'blind') extra.lives = 2;
     if (inf.mod === 'work') extra.noItems = true;
+    if (inf.mod === 'gold') extra.coinMul = 2;
     startRun(extra);
   }
 
@@ -749,8 +766,7 @@
     var keepT1 = (hotseat && hotseat.level === level && hotseat.poolName === poolName) ? hotseat.t1 : 0;
     hotseat = { level: level, turn: turn || 1, t1: keepT1, poolName: poolName };
     dailyMode = null;
-    runFlags.dig = false; runFlags.kill = false;
-    achNew = [];
+    resetRunState();
     G.startRun(runOptsFor({ start: level, pool: pool }));
     G.coins = SAVE.data.coins;
     ghostRec = null; ghostPlan = null;
@@ -797,9 +813,10 @@
     overlay.innerHTML = '<div class="panel"><h2>Дуэль по сети</h2>' +
       '<p class="hint">Два игрока на разных компьютерах играют одну арену на время. ' +
       'Кто быстрее пройдёт — тот победил. Создай комнату и дай другу код из 4 символов.</p>' +
+      (isNative ? '<p class="hint">В приложении дуэль недоступна — она работает в браузерной версии, на сайте игры.</p>' : '') +
       '<button data-action="net-create">Создать комнату</button>' +
       '<p class="sub">или войди по коду друга:</p>' +
-      '<input id="net-code" class="code-input" maxlength="4" placeholder="КОД" autocomplete="off">' +
+      '<input id="net-code" class="code-input" maxlength="4" placeholder="КОД" aria-label="Код комнаты" autocomplete="off">' +
       '<button data-action="net-join">Войти</button>' +
       '<button data-action="back">Назад (Esc)</button></div>';
     overlay.classList.remove('hidden');
@@ -930,10 +947,11 @@
       return;
     }
     if (phase === 'play') {
+      if (noItemHint(k)) return;
       if (k === 'mute') { soundOn = !soundOn; SAVE.data.sound = soundOn; SAVE.flush(); }
       else if (k === 'pause') showPause(!paused);
       else if (k === 'esc') showPause(!paused);
-      else if (k === 'restart' && !paused) restartLevel();
+      else if (k === 'restart') restartLevel();
     }
   }
 
@@ -1003,6 +1021,11 @@
       if (G.deathT <= 0) {
         var res = G.afterDeath();
         if (res === 'retry') {
+          // половина собранных монет вернулась — сразу в сохранение
+          SAVE.data.coins = G.coins;
+          SAVE.flush();
+          resetRunState();
+          beginGhost(G.levelIndex);
           phase = 'intro'; introT = 100;
           prevPX = G.player.x; prevPY = G.player.y;
           updateHud();
@@ -1475,6 +1498,13 @@
   }
 
   // ---------- телефон: экранное управление ----------
+  // предмета нет — не молчим, а подсказываем (возвращает true, если нажатие «впустую»)
+  function noItemHint(k) {
+    if (k === 'use' && !G.inv.pickaxe) { toast('Кирки нет — купи в Арсенале'); return true; }
+    if (k === 'dyn' && !G.inv.dynamite) { toast('Динамита нет — купи в Арсенале'); return true; }
+    if (k === 'laser' && !G.inv.laser) { toast('Луча нет — купи в Арсенале'); return true; }
+    return false;
+  }
   function bindTouch() {
     var el = document.getElementById('touch');
     if (!el || !IS_TOUCH) return;
@@ -1486,6 +1516,7 @@
       var k = b.getAttribute('data-touch');
       b.classList.add('on');
       if (k === 'pause') { onKey('pause'); return; }
+      if (phase === 'play' && noItemHint(k)) return;
       if (k === 'left' || k === 'right' || k === 'up' || k === 'down') held[k] = true;
       else edge[k] = true;
     }

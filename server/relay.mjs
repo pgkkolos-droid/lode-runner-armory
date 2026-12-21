@@ -110,7 +110,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && action === 'result') {
       const body = await readBody(req);
       const t = Number(body.time);
-      if (!isFinite(t) || t < 0) return json(res, 400, { ok: false, error: 'нужно время в кадрах' });
+      if (!isFinite(t) || t < 60) return json(res, 400, { ok: false, error: 'нужно время в кадрах (не меньше 60)' });
       if (room.results.length >= 2) return json(res, 409, { ok: false, error: 'результаты уже есть' });
       room.results.push(Math.round(t));
       return json(res, 200, { ok: true, results: room.results });
